@@ -175,6 +175,7 @@ This Servlet is available on URL ["web context"/awslogviewer](/awslogviewer).
 
 The servlet endpoint and JSP require a container-authenticated user principal by default and return HTTP 401 otherwise.
 Configure authentication for the application in the servlet container to allow access.
+Authentication can be disabled by setting the servlet init parameter `DISABLE_AUTHENTICATION` to `true` in web.xml.
 
 
 

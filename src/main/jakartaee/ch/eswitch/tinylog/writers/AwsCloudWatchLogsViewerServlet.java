@@ -19,6 +19,15 @@ import java.util.stream.Collectors;
 )
 public class AwsCloudWatchLogsViewerServlet extends HttpServlet
 {
+    final boolean disableAuthentication;
+
+    public AwsCloudWatchLogsViewerServlet()
+    {
+        super();
+
+        disableAuthentication = Boolean.getBoolean(getServletConfig().getInitParameter("DISABLE_AUTHENTICATION"));;
+    }
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException
     {
@@ -28,7 +37,7 @@ public class AwsCloudWatchLogsViewerServlet extends HttpServlet
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException
     {
-        if (req.getUserPrincipal() == null)
+        if (!disableAuthentication && req.getUserPrincipal() == null)
         {
             resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;

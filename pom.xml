@@ -6,7 +6,7 @@
 
     <groupId>ch.eswitch.tinylog.writers</groupId>
     <artifactId>tinylog-aws-cloudwatch-logs-writer</artifactId>
-    <version>1.0.30${artifact.classifier}</version>
+    <version>1.0.31${artifact.classifier}</version>
 
     <packaging>jar</packaging>
 
@@ -406,13 +406,6 @@
             <name>GitHub Packages</name>
             <url>https://maven.pkg.github.com/e-switch-Solutions-AG/tinylog-aws-cloudwatch-logs-writer</url>
         </repository>
-        <!--
-        <repository>
-            <id>eswitch-artifactory-release-public</id>
-            <name>libs-release-public</name>
-            <url>https://artifactory.e-switch.ch/artifactory/libs-release-public</url>
-        </repository>
-        -->
     </distributionManagement>
 
 </project>
