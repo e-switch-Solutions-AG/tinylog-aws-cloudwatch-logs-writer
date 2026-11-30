@@ -25,7 +25,7 @@ public class AwsCloudWatchLogsViewerServlet extends HttpServlet
     {
         super();
 
-        disableAuthentication = Boolean.getBoolean(getServletConfig().getInitParameter("DISABLE_AUTHENTICATION"));;
+        disableAuthentication = Boolean.parseBoolean(getInitParameter("DISABLE_AUTHENTICATION"));
     }
 
     @Override
