@@ -27,14 +27,14 @@ Two different types of message formats are supported:
 <dependency>
     <groupId>ch.eswitch.tinylog.writers</groupId>
     <artifactId>tinylog-aws-cloudwatch-logs-writer</artifactId>
-    <version>1.0.30-jakartaee</version>
+    <version>1.0.31-jakartaee</version>
 </dependency>
 ```
 
 #### Gradle
 
 ```
-compile(group: 'ch.eswitch.tinylog.writers', name: 'tinylog-aws-cloudwatch-logs-writer', version: '1.0.30-jakartaee', ext: 'pom')
+compile(group: 'ch.eswitch.tinylog.writers', name: 'tinylog-aws-cloudwatch-logs-writer', version: '1.0.31-jakartaee', ext: 'pom')
 ```
 
 ### Java EE
@@ -45,14 +45,14 @@ compile(group: 'ch.eswitch.tinylog.writers', name: 'tinylog-aws-cloudwatch-logs-
 <dependency>
     <groupId>ch.eswitch.tinylog.writers</groupId>
     <artifactId>tinylog-aws-cloudwatch-logs-writer</artifactId>
-    <version>1.0.30</version>
+    <version>1.0.31</version>
 </dependency>
 ```
 
 #### Gradle
 
 ```
-compile(group: 'ch.eswitch.tinylog.writers', name: 'tinylog-aws-cloudwatch-logs-writer', version: '1.0.30', ext: 'pom')
+compile(group: 'ch.eswitch.tinylog.writers', name: 'tinylog-aws-cloudwatch-logs-writer', version: '1.0.31', ext: 'pom')
 ```
 
 ### Build Repository
@@ -175,6 +175,7 @@ This Servlet is available on URL ["web context"/awslogviewer](/awslogviewer).
 
 The servlet endpoint and JSP require a container-authenticated user principal by default and return HTTP 401 otherwise.
 Configure authentication for the application in the servlet container to allow access.
+Authentication can be disabled by setting the servlet init parameter `DISABLE_AUTHENTICATION` to `true` in web.xml.
 
 
 
