@@ -1,7 +1,7 @@
 package ch.eswitch.tinylog.writers;
 
+import jakarta.servlet.ServletConfig;
 import software.amazon.awssdk.services.cloudwatchlogs.model.OutputLogEvent;
-
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletOutputStream;
@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -19,13 +20,18 @@ import java.util.stream.Collectors;
 )
 public class AwsCloudWatchLogsViewerServlet extends HttpServlet
 {
-    final boolean disableAuthentication;
+    /**
+     * Servlet Parameter to disable authentication check. If set to true, not authentication is required to access this servlet. Default is false.
+     */
+    public static final String PARAMETER_DISABLE_AUTHENTICATION = "DISABLE_AUTHENTICATION";
+    boolean disableAuthentication;
 
-    public AwsCloudWatchLogsViewerServlet()
-    {
-        super();
+    @Override
+    public void init(ServletConfig config) throws ServletException {
 
-        disableAuthentication = Boolean.parseBoolean(getServletConfig() != null ? getInitParameter("DISABLE_AUTHENTICATION") : Boolean.FALSE.toString());
+        super.init(config);
+
+        disableAuthentication = Boolean.parseBoolean(config != null ? config.getInitParameter(PARAMETER_DISABLE_AUTHENTICATION) : Boolean.FALSE.toString());
     }
 
     @Override
