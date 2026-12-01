@@ -98,6 +98,7 @@ public class AwsCloudWatchLogsViewerServlet extends HttpServlet
         else
         {
             req.setAttribute("selectedWriters", selectedWriters);
+            req.setAttribute("disableAuthentication", disableAuthentication);
 
             dispatcher.forward(req, resp);
         }
