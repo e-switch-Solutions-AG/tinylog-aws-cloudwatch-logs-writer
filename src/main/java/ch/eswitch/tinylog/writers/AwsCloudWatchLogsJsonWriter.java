@@ -468,9 +468,9 @@ public class AwsCloudWatchLogsJsonWriter extends AwsCloudWatchLogsWriter
                             .collect(Collectors.toList());
 
                     Util.log(Level.DEBUG, "filtered combinedOutputLogEvents: %d", combinedOutputLogEvents.size());
-
-                    return combinedOutputLogEvents;
                 }
+
+                return combinedOutputLogEvents;
             }
             catch (SdkException e)
             {
