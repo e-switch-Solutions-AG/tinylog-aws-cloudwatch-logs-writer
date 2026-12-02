@@ -7,6 +7,7 @@ import org.tinylog.pattern.FormatPatternParser;
 import org.tinylog.pattern.Token;
 import org.tinylog.writers.JsonWriter;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.services.cloudwatchlogs.CloudWatchLogsClient;
 import software.amazon.awssdk.services.cloudwatchlogs.model.GetLogEventsRequest;
 import software.amazon.awssdk.services.cloudwatchlogs.model.OutputLogEvent;
@@ -219,6 +220,7 @@ public class AwsCloudWatchLogsJsonWriter extends AwsCloudWatchLogsWriter
                     .stream()
                     .filter(w -> w.getValue().equalsIgnoreCase(getWriterName()))
                     .map(Map.Entry::getKey)
+                    .sorted()
                     .collect(Collectors.toList());
 
             Util.log(Level.DEBUG, "%s - writerNames size: %d", AwsCloudWatchLogsJsonWriter.class.getSimpleName(), writerNames.size());
@@ -415,58 +417,66 @@ public class AwsCloudWatchLogsJsonWriter extends AwsCloudWatchLogsWriter
             setTime(builder, startDateTime, true);
             setTime(builder, endDateTime, false);
 
-            GetLogEventsRequest logEventsRequest = builder.build();
-
-            GetLogEventsIterable responses = logsClient.getLogEventsPaginator(logEventsRequest);
-            final List<OutputLogEvent> outputLogEvents = new ArrayList<>();
-            responses.stream()
-                    .forEach(responsePage -> {
-                        if (responsePage.hasEvents())
-                        {
-                            outputLogEvents.addAll(responsePage.events());
-                            int logEvents = responsePage.events().size();
-
-                            Util.log(Level.DEBUG, "log events: %d", logEvents);
-                        }
-                    });
-
-            DateTimeFormatter.ISO_DATE_TIME.format(LocalDateTime.now());
-
-            Util.log(Level.DEBUG, "outputLogEvents: %d", outputLogEvents.size());
-
-            List<OutputLogEvent> combinedOutputLogEvents = Util.combineOutputLogEvents(
-                    outputLogEvents);
-
-            Util.log(Level.DEBUG, "combinedOutputLogEvents: %d", combinedOutputLogEvents.size());
-
-            // filter log events by search term
-            if (searchTerm != null && !searchTerm.isEmpty())
+            try
             {
-                final String searchTermFinal = searchTerm.toUpperCase();
+                GetLogEventsRequest logEventsRequest = builder.build();
 
-                final boolean regExp = Boolean.parseBoolean(useRegExp);
-                Util.log(Level.DEBUG, "filter with regExp: %b, searchTerm: %s", regExp, searchTerm);
+                GetLogEventsIterable responses = logsClient.getLogEventsPaginator(logEventsRequest);
+                final List<OutputLogEvent> outputLogEvents = new ArrayList<>();
+                responses.stream()
+                        .forEach(responsePage -> {
+                            if (responsePage.hasEvents())
+                            {
+                                outputLogEvents.addAll(responsePage.events());
+                                int logEvents = responsePage.events().size();
 
-                final Pattern pattern;
-                if (regExp)
+                                Util.log(Level.DEBUG, "log events: %d", logEvents);
+                            }
+                        });
+
+                DateTimeFormatter.ISO_DATE_TIME.format(LocalDateTime.now());
+
+                Util.log(Level.DEBUG, "outputLogEvents: %d", outputLogEvents.size());
+
+                List<OutputLogEvent> combinedOutputLogEvents = Util.combineOutputLogEvents(
+                        outputLogEvents);
+
+                Util.log(Level.DEBUG, "combinedOutputLogEvents: %d", combinedOutputLogEvents.size());
+
+                // filter log events by search term
+                if (searchTerm != null && !searchTerm.isEmpty())
                 {
-                    pattern = Pattern.compile(searchTerm);
-                }
-                else
-                {
-                    pattern = null;
-                }
+                    final String searchTermFinal = searchTerm.toUpperCase();
 
-                combinedOutputLogEvents = combinedOutputLogEvents.stream()
-                        .filter(e -> (!regExp && e.message().toUpperCase()
-                                                  .contains(searchTermFinal)) || (regExp && pattern.matcher(
-                                e.message()).matches()))
-                        .collect(Collectors.toList());
+                    final boolean regExp = Boolean.parseBoolean(useRegExp);
+                    Util.log(Level.DEBUG, "filter with regExp: %b, searchTerm: %s", regExp, searchTerm);
 
-                Util.log(Level.DEBUG, "filtered combinedOutputLogEvents: %d", combinedOutputLogEvents.size());
+                    final Pattern pattern;
+                    if (regExp)
+                    {
+                        pattern = Pattern.compile(searchTerm);
+                    }
+                    else
+                    {
+                        pattern = null;
+                    }
+
+                    combinedOutputLogEvents = combinedOutputLogEvents.stream()
+                            .filter(e -> (!regExp && e.message().toUpperCase()
+                                                      .contains(searchTermFinal)) || (regExp && pattern.matcher(
+                                    e.message()).matches()))
+                            .collect(Collectors.toList());
+
+                    Util.log(Level.DEBUG, "filtered combinedOutputLogEvents: %d", combinedOutputLogEvents.size());
+
+                    return combinedOutputLogEvents;
+                }
             }
-
-            return combinedOutputLogEvents;
+            catch (SdkException e)
+            {
+                Util.log(Level.ERROR, "Error fetching log events: %s", e.getMessage());
+                e.printStackTrace();
+            }
         }
 
         return null;

@@ -280,7 +280,7 @@
                     <div class="col-8">
                         <label class="visually-hidden" for="relativeTime">Time</label>
                         <input type="number" class="form-control" width="auto" id="relativeTime" name="relativeTime"
-                               placeholder="Relative Time" min="1" max="60" value="${param.relativeTime}" required/>
+                               placeholder="Relative Time" min="1" max="120" value="${param.relativeTime}" required/>
                     </div>
                     <div class="col-4">
                         <label class="visually-hidden" for="relativeUnit">Unit</label>
@@ -326,7 +326,7 @@
                 </div>
 
                 <h3 class="mt-3">tinylog Writers</h3>
-                <!--Writer List-->
+                <!-- Writer List -->
                 <c:choose>
                     <c:when test="${not empty requestScope.writerList}">
                         <table class="table table-striped">
