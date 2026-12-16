@@ -230,7 +230,7 @@
                 </property>
             </activation>
             <properties>
-                <tomcat.version>11.0.27</tomcat.version>
+                <tomcat.version>11.0.30</tomcat.version>
                 <artifact.classifier>-jakartaee</artifact.classifier>
             </properties>
             <dependencies>
